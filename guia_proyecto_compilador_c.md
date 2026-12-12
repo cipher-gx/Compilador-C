@@ -54,14 +54,14 @@ Qué hace cada paso con ese ejemplo:
 - **Backend:** **Java 25** + Maven + Spring Boot + JFlex (solo para Léxico).
 - **Importante sobre Spring Boot:** Solo el paquete `api/` usa Spring Boot. **Los integrantes 2, 3 y 4 programan en Java normal (Java puro)**, sin anotaciones ni configuración de Spring.
 - **Frontend:** React + TypeScript + Vite (árbol AST colapsable), ubicado en `frontend/` dentro del mismo repositorio y **empaquetado dentro del mismo `.jar` de Spring Boot** (al final todo corre con un solo `java -jar` en `http://localhost:8080`).
-- **Convención de nombres:** Todo el código (clases, campos, métodos y JSON) va en **español sin acentos ni ñ** (ej. `linea`, `codigoFuente`, `SINTACTICO`), y todos los mensajes visibles al usuario van en español normal con acentos.
+- **Convención de nombres:** Las carpetas/paquetes se mantienen con nombres estándar (`model/`, `api/`, `lexer/`, `parser/`, `semantic/`, `frontend/`), mientras que las clases, campos, métodos y JSON van en **español sin acentos ni ñ** (ej. `linea`, `codigoFuente`, `SINTACTICO`), y todos los mensajes visibles al usuario van en español normal con acentos.
 
 | Integrante | Tu rol en una frase | Qué te llega | Qué debes entregar | Carpetas que tocas |
 | :--- | :--- | :--- | :--- | :--- |
-| **Integrante 1** | Cortar el texto en tokens (JFlex) y levantar el servidor Spring Boot | Texto crudo en C (`String`) | `ResultadoLexico` + API HTTP (`RespuestaAnalisis` en JSON) + empaquetado `.jar` | `pom.xml`, `src/main/jflex/`, `api/`, `lexico/`, `casos-prueba/` |
-| **Integrante 2** | Validar estructura del programa (funciones, variables, `if`, `while`, `for`) | `FlujoTokens` (lista de tokens) | `ResultadoSintactico` (el árbol `UnidadTraduccion` + errores sintácticos) | `sintactico/nucleo/`, `sintactico/ast/` (sentencias/decl.), `AnalizadorSentencias.java` |
-| **Integrante 3** | Validar operaciones y fórmulas (`a + b * c`, `f(x)`, `arr[i]`) | `FlujoTokens` + `AnalizadorTipos` | `NodoExpresion` (nodos de expresión para meter al árbol) | `sintactico/ast/` (expresiones), `AnalizadorExpresiones.java` |
-| **Integrante 4** | Revisar lógica/tipos y armar la Tabla de Símbolos | Árbol `UnidadTraduccion` + `#include` detectados | `ResultadoSemantico` (Tabla de Símbolos + errores semánticos) | `semantico/` |
+| **Integrante 1** | Cortar el texto en tokens (JFlex) y levantar el servidor Spring Boot | Texto crudo en C (`String`) | `ResultadoLexico` + API HTTP (`RespuestaAnalisis` en JSON) + empaquetado `.jar` | `pom.xml`, `src/main/jflex/`, `api/`, `lexer/`, `test-cases/` |
+| **Integrante 2** | Validar estructura del programa (funciones, variables, `if`, `while`, `for`) | `FlujoTokens` (lista de tokens) | `ResultadoSintactico` (el árbol `UnidadTraduccion` + errores sintácticos) | `parser/core/`, `parser/ast/` (sentencias/decl.), `AnalizadorSentencias.java` |
+| **Integrante 3** | Validar operaciones y fórmulas (`a + b * c`, `f(x)`, `arr[i]`) | `FlujoTokens` + `AnalizadorTipos` | `NodoExpresion` (nodos de expresión para meter al árbol) | `parser/ast/` (expresiones), `AnalizadorExpresiones.java` |
+| **Integrante 4** | Revisar lógica/tipos y armar la Tabla de Símbolos | Árbol `UnidadTraduccion` + `#include` detectados | `ResultadoSemantico` (Tabla de Símbolos + errores semánticos) | `semantic/` |
 | **Integrante 5** | Página web para subir/escribir C y mostrar los resultados | `RespuestaAnalisis` (JSON del servidor) | Interfaz completa en React + TypeScript | `frontend/` |
 
 ---
@@ -69,9 +69,9 @@ Qué hace cada paso con ese ejemplo:
 ## 3. Contratos Compartidos (Lo que conecta el trabajo de todos)
 
 > [!IMPORTANT]
-> **Paso 0 antes de programar:** El Integrante 1 sube a `main` las clases del paquete `modelo/` y un archivo `respuesta-ejemplo.json`. **Nadie cambia los nombres de estos campos sin avisar al equipo**, así cuando juntemos las 5 partes todo compila y se conecta sin errores.
+> **Paso 0 antes de programar:** El Integrante 1 sube a `main` las clases del paquete `model/` y un archivo `respuesta-ejemplo.json`. **Nadie cambia los nombres de estos campos sin avisar al equipo**, así cuando juntemos las 5 partes todo compila y se conecta sin errores.
 
-### A. Clases compartidas en `src/main/java/com/compilador/c/modelo/` (Java puro)
+### A. Clases compartidas en `src/main/java/com/compilador/c/model/` (Java puro)
 
 Estas son las "cajitas de datos" que todos usan para pasarse información:
 
@@ -303,7 +303,7 @@ public record ResultadoSemantico(
 
 #### ¿En qué consiste tu parte?
 Tienes dos trabajos clave:
-1. **Preparar el proyecto base** (Maven + Spring Boot + paquete `modelo/`) y exponer la API HTTP que conecta el Frontend con el Backend.
+1. **Preparar el proyecto base** (Maven + Spring Boot + paquete `model/`) y exponer la API HTTP que conecta el Frontend con el Backend.
 2. **Programar el analizador léxico con JFlex:** darle reglas para cortar cualquier código C en una lista limpia de `Token`, guardando en qué línea y columna está cada uno, y avisando si hay símbolos ilegales o texto sin cerrar.
 
 **Ejemplo visual de tu módulo léxico:**
@@ -321,7 +321,7 @@ Tienes dos trabajos clave:
 1. **Configurar el proyecto Maven en la raíz (`pom.xml` — Java 25):**
    - Usar `spring-boot-starter-webmvc`, mantener `spring-boot-starter-test` (JUnit 5) y agregar `jflex-maven-plugin` apuntando a `src/main/jflex/AnalizadorLexicoC.flex`.
    - Configurar el empaquetado del Frontend en el mismo `.jar` (Spring Boot sirve automáticamente lo que esté en `src/main/resources/static/`): en `frontend/vite.config.ts` usar `build.outDir: '../src/main/resources/static'` (y agregar `src/main/resources/static/` y `frontend/node_modules/` al `.gitignore`).
-   - Crear todas las clases de `modelo/` (Sección 3.A y 3.B) y crear `respuesta-ejemplo.json` para que Integrante 5 pueda empezar en React.
+   - Crear todas las clases de `model/` (Sección 3.A y 3.B) y crear `respuesta-ejemplo.json` para que Integrante 5 pueda empezar en React.
 2. **Escribir las reglas en `AnalizadorLexicoC.flex` (en este orden exacto para evitar bugs):**
    - Activar `%line`, `%column` y `%unicode` (sumar `+1` a `yyline` y `yycolumn` porque JFlex empieza en 0 y los editores en 1).
    - **Espacios y comentarios:** Ignorar espacios/saltos de línea y `//...`. Para `/* ... */` usar un estado exclusivo `%xstate COMENTARIO`; si llega al fin de archivo sin encontrar `*/`, reportar error `LEXICO` *"Comentario multilínea sin cerrar"*.
@@ -336,7 +336,7 @@ Tienes dos trabajos clave:
 3. **Crear `ServicioLexico` (Java puro):** Ejecuta el lexer de JFlex en bucle (`yylex()`), arma `List<Token>` terminando siempre en `FIN_ARCHIVO`, y regresa `ResultadoLexico`.
 4. **Crear `ServicioPipelineCompilador` (Java puro):** Une tu `ServicioLexico`, el `AnalizadorSentencias` (Integrante 2 + 3) y el `AnalizadorSemantico` (Integrante 4), junta y ordena todos los errores por línea/columna, mide el tiempo y construye `RespuestaAnalisis`.
 5. **Crear `api/ControladorAnalizador` y `api/ManejadorExcepcionesGlobal` (Spring Boot):** Exponer `/api/salud` y `/api/analizar`, habilitar CORS para Vite y atrapar cualquier error inesperado para responder siempre JSON válido.
-6. **Crear carpeta `casos-prueba/`:** Juntar 15+ archivos `.c` de prueba (válidos y con errores) para probar todo el sistema al integrar.
+6. **Crear carpeta `test-cases/`:** Juntar 15+ archivos `.c` de prueba (válidos y con errores) para probar todo el sistema al integrar.
 
 #### Errores típicos que debes evitar
 - **No meter tokens inválidos en `tokens`:** Si aparece `@`, solo guárdalo en `diagnosticos`; no se lo mandes al Sintáctico o le vas a provocar errores falsos.
@@ -370,10 +370,10 @@ Mientras Integrante 3 se encarga de las fórmulas matemáticas/expresiones (`5 +
 - **Regresas:** `ResultadoSintactico(UnidadTraduccion raizAst, List<Diagnostico> diagnosticos)`.
 
 #### Paso a paso de qué hacer
-1. **Crear las 2 utilidades base en `sintactico/nucleo/` (compartidas con Integrante 3):**
+1. **Crear las 2 utilidades base en `parser/core/` (compartidas con Integrante 3):**
    - `FlujoTokens`: guarda la lista de tokens y un índice `actual`. Implementa `verActual()`, `verAdelante(desplazamiento)`, `avanzar()`, `esTipo(...)`, `coincide(...)`, `esperar(...)`, `reportarError(...)` y `sincronizar()`.
    - `AnalizadorTipos`: detecta si el token actual inicia un tipo (`int`, `float`, `double`, `char`, `void`, `const`, `unsigned`, `long`, `short`, `struct Nombre`) y lee la `EspecificacionTipo` completa incluyendo punteros `*`.
-2. **Crear los nodos del AST de estructura en `sintactico/ast/`:**
+2. **Crear los nodos del AST de estructura en `parser/ast/`:**
    - **Prioridad 1:** `UnidadTraduccion`, `DeclaracionFuncion`, `DeclaracionParametro`, `DeclaracionVariable`, `SentenciaBloque`, `SentenciaIf`, `SentenciaWhile`, `SentenciaFor`, `SentenciaReturn`, `SentenciaExpresion`, `SentenciaVacia`, `SentenciaError`.
    - **Prioridad 2:** `DeclaracionStruct`, `SentenciaDoWhile`, `SentenciaSwitch`, `ClausulaCase`, `SentenciaBreak`, `SentenciaContinue`.
    - Cada nodo debe implementar `aNodoJson()` devolviendo un `NodoAstJson` con una `etiqueta` clara (ej. `"If"`, `"While"`, `"Variable: int x"`) y sus hijos en `hijos`.
@@ -435,7 +435,7 @@ La regla es súper mecánica: **los operadores de MENOR prioridad se evalúan pr
   - `NodoExpresion analizarExpresionAsignacion()` (igual, pero sin comerse comas `,` para las listas de argumentos como `suma(a, b)`).
 
 #### Paso a paso de qué hacer
-1. **Crear los nodos de expresión en `sintactico/ast/`:**
+1. **Crear los nodos de expresión en `parser/ast/`:**
    - **Prioridad 1:** `ExpresionBinaria`, `ExpresionUnaria`, `ExpresionAsignacion`, `ExpresionLlamada`, `ExpresionIdentificador`, `ExpresionLiteral`, `ExpresionError`.
    - **Prioridad 2:** `ExpresionTernaria`, `ExpresionIndice`, `ExpresionMiembro` (`.` y `->`), `ExpresionCast`, `ExpresionSizeof`.
    - Implementar `aNodoJson()` en cada clase para que React muestre el árbol limpio (ej. `ExpresionBinaria` con `etiqueta = "Op (+)"` y sus 2 hijos).
@@ -521,7 +521,7 @@ Tú recorres en **Java puro** el árbol AST que te entrega el Sintáctico, vas l
 - **Regresas:** `ResultadoSemantico(List<EntradaSimbolo> tablaSimbolos, List<Diagnostico> diagnosticos)`.
 
 #### Paso a paso de qué hacer
-1. **Crear `Ambito` y `TablaSimbolos` (`semantico/`):**
+1. **Crear `Ambito` y `TablaSimbolos` (`semantic/`):**
    - Cada `Ambito` tiene un nombre (`"global"`, `"main"`, `"main > if#1"`), una referencia `padre` al ámbito que lo contiene, y un `Map<String, InfoSimbolo>` de lo declarado ahí.
    - `entrarAmbito(nombre)` crea un ámbito hijo y lo vuelve el actual; `salirAmbito()` regresa al `padre`.
    - `declarar(simbolo)`:
@@ -582,15 +582,15 @@ Tú construyes la aplicación web en **React + TypeScript + Vite** que verá el 
   - **Consola de Diagnósticos (abajo o Pestaña 4):** Lista de errores y advertencias con filtros (`Todos`, `Léxicos`, `Sintácticos`, `Semánticos`). Al hacer clic en cualquier error, se resalta esa línea en el editor.
 
 #### Contratos que consumes (exactos del Backend)
-- **`src/tipos/analisis.ts`:** Interfaces TypeScript exactas al JSON de la Sección 3.D (`RespuestaAnalisis`, `Token`, `NodoAstJson`, `EntradaSimbolo`, `Diagnostico`, `Directiva`, `ResumenAnalisis`).
-- **`src/servicios/apiAnalizador.ts`:**
+- **`src/types/analisis.ts`:** Interfaces TypeScript exactas al JSON de la Sección 3.D (`RespuestaAnalisis`, `Token`, `NodoAstJson`, `EntradaSimbolo`, `Diagnostico`, `Directiva`, `ResumenAnalisis`).
+- **`src/services/apiAnalizador.ts`:**
   - `verificarSalud(): Promise<boolean>`
   - `analizarCodigo(codigoFuente: string): Promise<RespuestaAnalisis>`
   - Llamar siempre a rutas relativas **`/api/salud`** y **`/api/analizar`** (así funciona tanto en desarrollo usando `server.proxy` en `vite.config.ts` hacia `http://localhost:8080`, como empaquetado dentro del mismo `.jar` de Spring Boot en `http://localhost:8080`).
   - Usar `.env.development` con `VITE_USAR_MOCK=true` al inicio (cambiando a `false` en cuanto Spring Boot esté listo).
 
 #### Paso a paso de qué hacer
-1. **Crear proyecto Vite dentro de la raíz del repo (`frontend/`):** `npm create vite@latest frontend -- --template react-ts`, configurar en `frontend/vite.config.ts` el proxy de desarrollo (`server: { proxy: { '/api': 'http://localhost:8080' } }`) y la salida de compilación (`build: { outDir: '../src/main/resources/static', emptyOutDir: true }`), más `src/tipos/analisis.ts`, `src/mocks/respuesta-ejemplo.json` y `src/servicios/apiAnalizador.ts`.
+1. **Crear proyecto Vite dentro de la raíz del repo (`frontend/`):** `npm create vite@latest frontend -- --template react-ts`, configurar en `frontend/vite.config.ts` el proxy de desarrollo (`server: { proxy: { '/api': 'http://localhost:8080' } }`) y la salida de compilación (`build: { outDir: '../src/main/resources/static', emptyOutDir: true }`), más `src/types/analisis.ts`, `src/mocks/respuesta-ejemplo.json` y `src/services/apiAnalizador.ts`.
 2. **Armar `App.tsx` con el estado principal:** `codigoFuente`, `resultado`, `pestanaActiva`, `lineaResaltada`, `analizando`, `servidorActivo`, `errorConexion`.
 3. **Prioridad 1 (lo básico funcionando):**
    - `BarraSuperior` (cargar `.c` con `<input type="file" accept=".c,.h,.txt" />` + `file.text()`, botón Analizar, ejemplos).
@@ -639,24 +639,24 @@ Compilador-C/
 │   │   │   └── static/            # Generado por Vite al compilar React -> entra al mismo .jar (ignorado en Git)
 │   │   └── java/com/compilador/c/
 │   │       ├── CApplication.java  # Punto de entrada Spring Boot
-│   │       ├── modelo/            # Compartido (NO modificar sin avisar al grupo)
+│   │       ├── model/             # Compartido (NO modificar sin avisar al grupo)
 │   │       ├── api/               # Integrante 1 (ÚNICO paquete con Spring Boot)
-│   │       ├── lexico/            # Integrante 1 (ServicioLexico, ResultadoLexico, ServicioPipelineCompilador)
-│   │       ├── sintactico/
-│   │       │   ├── nucleo/        # Integrante 2 (FlujoTokens, AnalizadorTipos, EspecificacionTipo)
+│   │       ├── lexer/             # Integrante 1 (ServicioLexico, ResultadoLexico, ServicioPipelineCompilador)
+│   │       ├── parser/
+│   │       │   ├── core/          # Integrante 2 (FlujoTokens, AnalizadorTipos, EspecificacionTipo)
 │   │       │   ├── ast/           # Integrantes 2 (sentencias/decl.) y 3 (expresiones)
 │   │       │   ├── AnalizadorSentencias.java   # Integrante 2
 │   │       │   └── AnalizadorExpresiones.java  # Integrante 3
-│   │       └── semantico/         # Integrante 4 (Ambito, TablaSimbolos, AnalizadorSemantico, ResultadoSemantico)
+│   │       └── semantic/          # Integrante 4 (Ambito, TablaSimbolos, AnalizadorSemantico, ResultadoSemantico)
 │   └── test/java/com/compilador/c/ # Pruebas JUnit individuales (cada uno prueba su módulo)
 ├── frontend/                      # Integrante 5 (React + TypeScript + Vite)
 │   ├── vite.config.ts             # Proxy /api -> localhost:8080 en dev + build hacia static/ para el .jar
 │   └── src/
-│       ├── tipos/                 # analisis.ts
-│       ├── servicios/             # apiAnalizador.ts (usa rutas relativas /api/analizar y /api/salud)
+│       ├── types/                 # analisis.ts
+│       ├── services/              # apiAnalizador.ts (usa rutas relativas /api/analizar y /api/salud)
 │       ├── mocks/                 # respuesta-ejemplo.json
-│       └── componentes/           # BarraSuperior, BarraResumen, PanelEditorCodigo, TablaTokens, VisorArbolAst, VistaTablaSimbolos, ConsolaDiagnosticos
-└── casos-prueba/                  # Archivos .c de prueba (válidos y con errores)
+│       └── components/            # BarraSuperior, BarraResumen, PanelEditorCodigo, TablaTokens, VisorArbolAst, VistaTablaSimbolos, ConsolaDiagnosticos
+└── test-cases/                    # Archivos .c de prueba (válidos y con errores)
 ```
 
 > [!TIP]
@@ -666,9 +666,9 @@ Compilador-C/
 > 3. Ejecutar `java -jar target/c-0.0.1-SNAPSHOT.jar` y abrir `http://localhost:8080` en el navegador.
 
 ### 3 reglas simples de Git
-1. **Cada quien trabaja en su rama:** `feat/lexico-api`, `feat/sintactico-sentencias`, `feat/sintactico-expresiones`, `feat/semantico`, `feat/frontend`. Nadie sube código a medias directo a `main`.
+1. **Cada quien trabaja en su rama:** `feat/lexer-api`, `feat/parser-stmts`, `feat/parser-exprs`, `feat/semantic`, `feat/frontend`. Nadie sube código a medias directo a `main`.
 2. **Integrar en `dev` en dos momentos clave:** al terminar el **Nivel 1** (para verificar que ya corre completo de Frontend a Backend) y al terminar el **Nivel 2**.
-3. **Avisar antes de tocar `modelo/`:** Si alguien necesita agregar un campo o un `TipoToken`, lo acuerda primero por chat con el equipo.
+3. **Avisar antes de tocar `model/`:** Si alguien necesita agregar un campo o un `TipoToken`, lo acuerda primero por chat con el equipo.
 
 ---
 
