@@ -1,0 +1,99 @@
+package com.compilador.c.semantic;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class TablaSimbolosTest {
+
+    @Test
+    void buscaEnAmbitoActualYEnPadres() {
+        TablaSimbolos tabla = new TablaSimbolos();
+        assertTrue(tabla.declarar(InfoSimbolo.variable(
+                "globalX", "int", "global", 1, 1, true, false)));
+
+        tabla.entrarAmbito("main");
+        assertTrue(tabla.buscar("globalX").isPresent());
+
+        assertTrue(tabla.declarar(InfoSimbolo.variable(
+                "localY", "float", "main", 2, 5, false, false)));
+        assertTrue(tabla.buscar("localY").isPresent());
+        assertTrue(tabla.salirAmbito());
+
+        assertTrue(tabla.buscar("localY").isEmpty());
+    }
+
+    @Test
+    void permiteOcultarVariableDeAmbitoPadrePeroNoDuplicarEnElMismo() {
+        TablaSimbolos tabla = new TablaSimbolos();
+
+        assertTrue(tabla.declarar(InfoSimbolo.variable(
+                "x", "int", "global", 1, 1, true, false)));
+        assertFalse(tabla.declarar(InfoSimbolo.variable(
+                "x", "float", "global", 2, 1, true, false)));
+
+        tabla.entrarAmbito("main");
+        assertTrue(tabla.declarar(InfoSimbolo.variable(
+                "x", "float", "main", 3, 5, true, false)));
+        assertEquals("float", tabla.buscar("x").orElseThrow().tipoDato());
+        assertTrue(tabla.salirAmbito());
+        assertEquals("int", tabla.buscar("x").orElseThrow().tipoDato());
+    }
+
+    @Test
+    void conservaHistorialAunqueSeCierreElAmbito() {
+        TablaSimbolos tabla = new TablaSimbolos();
+        tabla.entrarAmbito("main");
+        tabla.declarar(InfoSimbolo.variable(
+                "temporal", "int", "main", 2, 9, true, false));
+        tabla.salirAmbito();
+
+        assertTrue(tabla.buscar("temporal").isEmpty());
+        assertEquals(1, tabla.getTodosLosSimbolos().size());
+        assertEquals("main", tabla.getTodosLosSimbolos().get(0).ambito());
+    }
+
+    @Test
+    void noPermiteSalirDelAmbitoGlobal() {
+        TablaSimbolos tabla = new TablaSimbolos();
+        assertFalse(tabla.salirAmbito());
+        assertEquals("global", tabla.getRutaAmbitoActual());
+    }
+
+    @Test
+    void precargaFuncionesSegunCabecerasYAdmiteLlamadasVariadicas() {
+        TablaSimbolos tabla = new TablaSimbolos();
+        tabla.precargarFunciones(Set.of("<stdio.h>", "math.h", "\"string.h\""));
+
+        InfoSimbolo printf = tabla.buscar("printf").orElseThrow();
+        assertEquals("FUNCION", printf.categoria());
+        assertTrue(printf.variadica());
+
+        assertTrue(tabla.buscar("sqrt").isPresent());
+        assertTrue(tabla.buscar("strlen").isPresent());
+        assertTrue(tabla.buscar("puts").isPresent());
+        assertTrue(tabla.buscar("malloc").isEmpty());
+    }
+
+    @Test
+    void precargarDosVecesNoDuplicaSimbolos() {
+        TablaSimbolos tabla = new TablaSimbolos();
+        tabla.precargarFunciones(Set.of("stdio.h"));
+        int cantidad = tabla.getTodosLosSimbolos().size();
+
+        tabla.precargarFunciones(Set.of("stdio.h", "math.h"));
+
+        assertEquals(cantidad + 5, tabla.getTodosLosSimbolos().size());
+        assertTrue(tabla.buscar("sqrt").isPresent());
+    }
+
+    @Test
+    void categoriasInvalidasNoSeAceptan() {
+        assertThrows(IllegalArgumentException.class, () ->
+                new InfoSimbolo("x", "OTRA", "int", "global",
+                        List.of(), 1, 1, false, false, false));
+    }
+}
