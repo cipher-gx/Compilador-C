@@ -4,14 +4,11 @@ import com.compilador.c.lexer.ResultadoLexico;
 import com.compilador.c.lexer.ServicioLexico;
 import com.compilador.c.model.Fase;
 import com.compilador.c.model.NodoAstJson;
-import com.compilador.c.model.TipoToken;
-import com.compilador.c.model.Token;
 import com.compilador.c.parser.ast.*;
 import com.compilador.c.parser.core.AnalizadorTiposC;
 import com.compilador.c.parser.core.FlujoTokens;
 import com.compilador.c.parser.core.FlujoTokensLista;
 import java.util.List;
-import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -20,53 +17,21 @@ class AnalizadorSentenciasTest {
 
     private final ServicioLexico servicioLexico = new ServicioLexico();
 
-    /**
-     * Expresión falsa temporal para probar AnalizadorSentencias sin depender
-     * todavía del módulo de expresiones del Integrante 3.
-     */
-    private record ExpresionFalsa(String lexema, int linea, int columna) implements NodoExpresion {
-        @Override
-        public NodoAstJson aNodoJson() {
-            return new NodoAstJson("ExpresionFalsa", lexema, linea, columna, Map.of("lexema", lexema), List.of());
-        }
-    }
-
-    private static class AnalizadorExpresionesFalso implements AnalizadorExpresiones {
-        private final FlujoTokens flujo;
-
-        AnalizadorExpresionesFalso(FlujoTokens flujo) {
-            this.flujo = flujo;
-        }
-
-        @Override
-        public NodoExpresion analizarExpresion() {
-            Token t = flujo.verActual();
-            if (t.tipo() == TipoToken.IDENTIFICADOR
-                    || t.tipo() == TipoToken.LITERAL_ENTERO
-                    || t.tipo() == TipoToken.LITERAL_FLOTANTE
-                    || t.tipo() == TipoToken.LITERAL_CADENA
-                    || t.tipo() == TipoToken.LITERAL_CARACTER) {
-                flujo.avanzar();
-                return new ExpresionFalsa(t.lexema(), t.linea(), t.columna());
-            }
-            flujo.reportarError(t, "Se esperaba una expresión (mock), se encontró '" + t.lexema() + "'");
-            return new ExpresionFalsa("<error>", t.linea(), t.columna());
-        }
-
-        @Override
-        public NodoExpresion analizarExpresionAsignacion() {
-            return analizarExpresion();
-        }
-    }
-
     private ResultadoSintactico parsear(String codigoC) {
         ResultadoLexico lexico = servicioLexico.analizar(codigoC);
         FlujoTokens flujo = new FlujoTokensLista(lexico.tokens());
+
+        AnalizadorTiposC analizadorTipos = new AnalizadorTiposC();
+
+        AnalizadorExpresiones analizadorExpresiones =
+                new AnalizadorExpresiones(flujo, analizadorTipos);
+
         AnalizadorSentencias parser = new AnalizadorSentencias(
                 flujo,
-                new AnalizadorTiposC(),
-                new AnalizadorExpresionesFalso(flujo)
+                analizadorTipos,
+                analizadorExpresiones
         );
+
         return parser.analizarPrograma();
     }
 

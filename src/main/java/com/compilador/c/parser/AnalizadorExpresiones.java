@@ -75,7 +75,7 @@ public class AnalizadorExpresiones {
         while (flujo.esTipo(TipoToken.O_LOGICO)) {
             Token op = flujo.avanzar();
             NodoExpresion derecha = analizarYLogico();
-            expr = new ExpresionBinaria(op.lexema(), expr, derecha, op.linea(), op.columna());
+            expr = crearExpresionBinaria(op, expr, derecha);
         }
         return expr;
     }
@@ -86,7 +86,7 @@ public class AnalizadorExpresiones {
         while (flujo.esTipo(TipoToken.Y_LOGICO)) {
             Token op = flujo.avanzar();
             NodoExpresion derecha = analizarIgualdad();
-            expr = new ExpresionBinaria(op.lexema(), expr, derecha, op.linea(), op.columna());
+            expr = crearExpresionBinaria(op, expr, derecha);
         }
         return expr;
     }
@@ -102,7 +102,7 @@ public class AnalizadorExpresiones {
         while (flujo.esTipo(TipoToken.IGUAL) || flujo.esTipo(TipoToken.DIFERENTE)) {
             Token op = flujo.avanzar();
             NodoExpresion derecha = analizarRelacional();
-            expr = new ExpresionBinaria(op.lexema(), expr, derecha, op.linea(), op.columna());
+            expr = crearExpresionBinaria(op, expr, derecha);
         }
         return expr;
     }
@@ -116,7 +116,7 @@ public class AnalizadorExpresiones {
                 || flujo.esTipo(TipoToken.MAYOR_IGUAL)) {
             Token op = flujo.avanzar();
             NodoExpresion derecha = analizarAditiva();
-            expr = new ExpresionBinaria(op.lexema(), expr, derecha, op.linea(), op.columna());
+            expr = crearExpresionBinaria(op, expr, derecha);
         }
         return expr;
     }
@@ -129,7 +129,7 @@ public class AnalizadorExpresiones {
         while (flujo.esTipo(TipoToken.SUMA) || flujo.esTipo(TipoToken.RESTA)) {
             Token op = flujo.avanzar();
             NodoExpresion derecha = analizarMultiplicativa();
-            expr = new ExpresionBinaria(op.lexema(), expr, derecha, op.linea(), op.columna());
+            expr = crearExpresionBinaria(op, expr, derecha);
         }
         return expr;
     }
@@ -142,7 +142,7 @@ public class AnalizadorExpresiones {
                 || flujo.esTipo(TipoToken.MODULO)) {
             Token op = flujo.avanzar();
             NodoExpresion derecha = analizarUnaria();
-            expr = new ExpresionBinaria(op.lexema(), expr, derecha, op.linea(), op.columna());
+            expr = crearExpresionBinaria(op, expr, derecha);
         }
         return expr;
     }
@@ -192,6 +192,27 @@ public class AnalizadorExpresiones {
         return expr;
     }
 
+    private NodoExpresion crearExpresionBinaria(
+            Token operador,
+            NodoExpresion izquierda,
+            NodoExpresion derecha) {
+
+        if (izquierda instanceof ExpresionError) {
+            return izquierda;
+        }
+
+        if (derecha instanceof ExpresionError) {
+            return derecha;
+        }
+
+        return new ExpresionBinaria(
+                operador.lexema(),
+                izquierda,
+                derecha,
+                operador.linea(),
+                operador.columna()
+        );
+    }
     // literales, identificadores, parentesis
     private NodoExpresion analizarPrimaria() {
         Token actual = flujo.verActual();
