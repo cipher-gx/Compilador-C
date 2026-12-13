@@ -119,10 +119,9 @@ public final class TablaSimbolos {
     public void precargarFunciones(Set<String> cabecerasIncluidas) {
         Set<String> cabeceras = normalizarCabeceras(cabecerasIncluidas);
 
-        registrarFuncion("printf", "int", List.of("const char*"), true);
-        registrarFuncion("scanf", "int", List.of("const char*"), true);
-
         if (cabeceras.contains("stdio.h")) {
+            registrarFuncion("printf", "int", List.of("const char*"), true);
+            registrarFuncion("scanf", "int", List.of("const char*"), true);
             registrarFuncion("puts", "int", List.of("const char*"), false);
             registrarFuncion("getchar", "int", List.of(), false);
             registrarFuncion("putchar", "int", List.of("int"), false);

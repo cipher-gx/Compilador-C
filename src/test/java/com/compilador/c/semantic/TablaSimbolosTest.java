@@ -145,4 +145,22 @@ class TablaSimbolosTest {
         // Ambas variables deben permanecer en el historial.
         assertEquals(2, tabla.getTodosLosSimbolos().size());
     }
+
+    @Test
+    void precargaFuncionesDeStdlib() {
+        TablaSimbolos tabla = new TablaSimbolos();
+
+        tabla.precargarFunciones(Set.of("stdlib.h"));
+
+        // Funciones que pertenecen a stdlib.h.
+        assertTrue(tabla.buscar("malloc").isPresent());
+        assertTrue(tabla.buscar("free").isPresent());
+        assertTrue(tabla.buscar("exit").isPresent());
+        assertTrue(tabla.buscar("atoi").isPresent());
+        assertTrue(tabla.buscar("abs").isPresent());
+
+        // Funciones que pertenecen a otras bibliotecas.
+        assertTrue(tabla.buscar("printf").isEmpty());
+        assertTrue(tabla.buscar("sqrt").isEmpty());
+    }
 }
