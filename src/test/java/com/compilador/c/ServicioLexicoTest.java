@@ -56,9 +56,10 @@ class ServicioLexicoTest {
         String codigo = "int x = 1;\n/* comentario abierto\nlinea 3";
         ResultadoLexico res = servicio.analizar(codigo);
 
-        // TODO: comprueba con assertEquals que res.diagnosticos().size() sea 1
-        // TODO: comprueba que el error reporte la línea 2 (donde empezó /*, no la 3)
-        // TODO: comprueba que el último token sea TipoToken.FIN_ARCHIVO
+        assertEquals(1, res.diagnosticos().size());
+        assertEquals(Fase.LEXICO, res.diagnosticos().getFirst().fase());
+        assertEquals(2, res.diagnosticos().getFirst().linea());
+        assertEquals(TipoToken.FIN_ARCHIVO, res.tokens().getLast().tipo());
     }
 
     @Test
@@ -66,7 +67,8 @@ class ServicioLexicoTest {
         String codigo = "char *s = \"hola\nint y = 2;";
         ResultadoLexico res = servicio.analizar(codigo);
 
-        // TODO: comprueba que res.diagnosticos().size() sea 1
-        // TODO: comprueba que el error reporte la línea 1
+        assertEquals(1, res.diagnosticos().size());
+        assertEquals(Fase.LEXICO, res.diagnosticos().getFirst().fase());
+        assertEquals(1, res.diagnosticos().getFirst().linea());
     }
 }
