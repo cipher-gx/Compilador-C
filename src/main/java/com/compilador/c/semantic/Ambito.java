@@ -16,13 +16,23 @@ public final class Ambito {
     private final Map<String, InfoSimbolo> simbolos = new LinkedHashMap<>();
 
     public Ambito(String nombre, Ambito padre) {
-        Objects.requireNonNull(nombre, "El nombre del ambito no puede ser null");
-        if (nombre.isBlank()) {
-            throw new IllegalArgumentException("El nombre del ambito no puede estar vacio");
-        }
-        this.nombre = nombre;
-        this.padre = padre;
-        this.ruta = padre == null ? nombre : padre.ruta + " > " + nombre;
+    Objects.requireNonNull(nombre, "El nombre del ambito no puede ser null");
+
+    if (nombre.isBlank()) {
+        throw new IllegalArgumentException(
+            "El nombre del ambito no puede estar vacio"
+        );
+    }
+
+    this.nombre = nombre;
+    this.padre = padre;
+
+    // El ambito global no se agrega a la ruta de sus hijos directos.
+    if (padre == null || padre.padre == null) {
+        this.ruta = nombre;
+    } else {
+        this.ruta = padre.ruta + " > " + nombre;
+    }
     }
 
     public String getNombre() {
