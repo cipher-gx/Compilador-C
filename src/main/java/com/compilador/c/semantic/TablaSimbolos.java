@@ -1,5 +1,7 @@
 package com.compilador.c.semantic;
 
+import com.compilador.c.model.EntradaSimbolo;
+
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;

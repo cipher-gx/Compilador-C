@@ -1,5 +1,7 @@
 package com.compilador.c.semantic;
 
+import com.compilador.c.model.EntradaSimbolo;
+
 import com.compilador.c.model.Diagnostico;
 import java.util.List;
 import java.util.Objects;

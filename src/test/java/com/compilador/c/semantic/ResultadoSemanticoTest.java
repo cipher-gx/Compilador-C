@@ -1,10 +1,12 @@
 package com.compilador.c.semantic;
 
+import com.compilador.c.model.CategoriaSimbolo;
+import com.compilador.c.model.EntradaSimbolo;
+
 import com.compilador.c.model.Diagnostico;
 import com.compilador.c.model.Fase;
 import com.compilador.c.model.Severidad;
-import com.compilador.c.semantic.InfoSimbolo;
-import com.compilador.c.semantic.TablaSimbolos;
+
 
 
 import org.junit.jupiter.api.Test;

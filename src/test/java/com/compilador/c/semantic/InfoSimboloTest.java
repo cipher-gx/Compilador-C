@@ -1,5 +1,8 @@
 package com.compilador.c.semantic;
 
+import com.compilador.c.model.CategoriaSimbolo;
+import com.compilador.c.model.EntradaSimbolo;
+
 import org.junit.jupiter.api.Test;
 import java.util.List;
 
