@@ -2,6 +2,7 @@ package com.compilador.c.semantic;
 
 import org.junit.jupiter.api.Test;
 
+
 import java.util.List;
 import java.util.Set;
 
@@ -162,5 +163,45 @@ class TablaSimbolosTest {
         // Funciones que pertenecen a otras bibliotecas.
         assertTrue(tabla.buscar("printf").isEmpty());
         assertTrue(tabla.buscar("sqrt").isEmpty());
+    }
+
+    @Test
+    void exportaSimbolosComoEntradasSimbolo() {
+        TablaSimbolos tabla = new TablaSimbolos();
+
+        // Declaramos una variable global.
+        assertTrue(tabla.declarar(InfoSimbolo.variable(
+                "edad", "int", "global", 1, 1, true, false
+        )));
+
+        // Declaramos un parametro en un ambito interno.
+        tabla.entrarAmbito("main");
+
+        assertTrue(tabla.declarar(InfoSimbolo.parametro(
+                "numero", "int", "main", 2, 5, false
+        )));
+
+        tabla.salirAmbito();
+
+        // Exportamos el historial.
+        List<EntradaSimbolo> entradas = tabla.getEntradasSimbolo();
+
+        assertEquals(2, entradas.size());
+
+        // Verificamos la variable global.
+        EntradaSimbolo variable = entradas.get(0);
+
+        assertEquals("edad", variable.nombre());
+        assertEquals(CategoriaSimbolo.VARIABLE, variable.categoria());
+        assertEquals("int", variable.tipoDato());
+        assertEquals("global", variable.ambito());
+        assertTrue(variable.inicializada());
+
+        // Verificamos el parametro.
+        EntradaSimbolo parametro = entradas.get(1);
+
+        assertEquals("numero", parametro.nombre());
+        assertEquals(CategoriaSimbolo.PARAMETRO, parametro.categoria());
+        assertEquals("main", parametro.ambito());
     }
 }

@@ -8,6 +8,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
+
 /**
  * Administra la jerarquia de ambitos y el historial de simbolos del programa.
  *
@@ -111,10 +112,19 @@ public final class TablaSimbolos {
     public List<InfoSimbolo> getTodosLosSimbolos() {
         return List.copyOf(todosLosSimbolos);
     }
+    
+    /**
+     * Devuelve el historial de simbolos en el formato EntradaSimbolo.
+     */
+    public List<EntradaSimbolo> getEntradasSimbolo() {
+        return todosLosSimbolos.stream()
+                .map(InfoSimbolo::aEntradaSimbolo)
+                .toList();
+    }
 
     /**
      * Registra funciones de biblioteca de acuerdo con los #include.
-     * printf y scanf se precargan siempre, tal como permite la guia.
+     * Cada función se registra únicamente si se incluye su cabecera.
      */
     public void precargarFunciones(Set<String> cabecerasIncluidas) {
         Set<String> cabeceras = normalizarCabeceras(cabecerasIncluidas);

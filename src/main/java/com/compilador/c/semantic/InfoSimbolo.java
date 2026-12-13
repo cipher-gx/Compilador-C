@@ -99,4 +99,20 @@ public record InfoSimbolo(
         return new InfoSimbolo(nombre, categoria, tipoDato, nuevoAmbito, parametros,
                 linea, columna, inicializada, variadica, constante);
     }
+
+    /**
+     * Convierte el simbolo interno al formato de salida del analisis semantico.
+     */
+    public EntradaSimbolo aEntradaSimbolo() {
+        return new EntradaSimbolo(
+                nombre,
+                CategoriaSimbolo.valueOf(categoria),
+                tipoDato,
+                ambito,
+                parametros,
+                linea,
+                columna,
+                inicializada
+        );
+    }
 }
