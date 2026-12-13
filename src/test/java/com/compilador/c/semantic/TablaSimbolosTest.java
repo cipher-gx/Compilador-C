@@ -96,4 +96,53 @@ class TablaSimbolosTest {
                 new InfoSimbolo("x", "OTRA", "int", "global",
                         List.of(), 1, 1, false, false, false));
     }
+
+    @Test
+    void buscaEnAmbitosAnidadosYRespetaElCierre() {
+        TablaSimbolos tabla = new TablaSimbolos();
+
+        // Entramos al ámbito de main.
+        tabla.entrarAmbito("main");
+
+        assertTrue(tabla.declarar(InfoSimbolo.variable(
+                "variableMain",
+                "int",
+                tabla.getRutaAmbitoActual(),
+                1, 1, true, false
+        )));
+
+        // Entramos a un ámbito interno, por ejemplo un if.
+        tabla.entrarAmbito("if");
+
+        assertTrue(tabla.declarar(InfoSimbolo.variable(
+                "variableIf",
+                "float",
+                tabla.getRutaAmbitoActual(),
+                2, 5, true, false
+        )));
+
+        // El ámbito interno puede acceder a su propia variable
+        // y a la variable del ámbito padre.
+        assertTrue(tabla.buscar("variableIf").isPresent());
+        assertTrue(tabla.buscar("variableMain").isPresent());
+
+        // Cerramos el ámbito del if.
+        assertTrue(tabla.salirAmbito());
+
+        // La variable interna ya no debe encontrarse.
+        assertTrue(tabla.buscar("variableIf").isEmpty());
+
+        // La variable de main debe seguir disponible.
+        assertTrue(tabla.buscar("variableMain").isPresent());
+
+        // Cerramos main.
+        assertTrue(tabla.salirAmbito());
+
+        // Ninguna variable local debe estar disponible.
+        assertTrue(tabla.buscar("variableMain").isEmpty());
+        assertTrue(tabla.buscar("variableIf").isEmpty());
+
+        // Ambas variables deben permanecer en el historial.
+        assertEquals(2, tabla.getTodosLosSimbolos().size());
+    }
 }
