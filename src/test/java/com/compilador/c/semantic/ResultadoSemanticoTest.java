@@ -3,6 +3,9 @@ package com.compilador.c.semantic;
 import com.compilador.c.model.Diagnostico;
 import com.compilador.c.model.Fase;
 import com.compilador.c.model.Severidad;
+import com.compilador.c.semantic.InfoSimbolo;
+import com.compilador.c.semantic.TablaSimbolos;
+
 
 import org.junit.jupiter.api.Test;
 
@@ -73,6 +76,63 @@ class ResultadoSemanticoTest {
         assertThrows(
                 UnsupportedOperationException.class,
                 () -> resultado.diagnosticos().clear()
+        );
+    }
+
+    @Test
+    void integraTablaSimbolosConResultadoSemantico() {
+
+        TablaSimbolos tabla = new TablaSimbolos();
+
+        // Declarar una variable global.
+        assertTrue(tabla.declarar(InfoSimbolo.variable(
+                "edad", "int", "global",
+                1, 1, true, false
+        )));
+
+        // Declarar una variable local.
+        tabla.entrarAmbito("main");
+
+        assertTrue(tabla.declarar(InfoSimbolo.variable(
+                "altura", "float", "main",
+                2, 5, false, false
+        )));
+
+        tabla.salirAmbito();
+
+        // Crear un diagnostico semantico.
+        List<Diagnostico> diagnosticos = List.of(
+                new Diagnostico(
+                        Fase.SEMANTICO,
+                        Severidad.ERROR,
+                        "Variable no declarada",
+                        3, 1,
+                        "peso"
+                )
+        );
+
+        // Construir el resultado completo.
+        ResultadoSemantico resultado = new ResultadoSemantico(
+                tabla.getEntradasSimbolo(),
+                diagnosticos
+        );
+
+        // Verificar los simbolos.
+        assertEquals(2, resultado.tablaSimbolos().size());
+        assertEquals("edad",
+                resultado.tablaSimbolos().get(0).nombre());
+        assertEquals("altura",
+                resultado.tablaSimbolos().get(1).nombre());
+
+        // Verificar el diagnostico.
+        assertEquals(1, resultado.diagnosticos().size());
+        assertEquals(
+                Fase.SEMANTICO,
+                resultado.diagnosticos().get(0).fase()
+        );
+        assertEquals(
+                Severidad.ERROR,
+                resultado.diagnosticos().get(0).severidad()
         );
     }
 }
