@@ -31,3 +31,8 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Frontend (React / Vite)
+src/main/resources/static/
+frontend/node_modules/
+frontend/dist/
