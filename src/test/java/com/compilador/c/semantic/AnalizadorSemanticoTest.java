@@ -301,4 +301,82 @@ class AnalizadorSemanticoTest {
 
         assertTrue(resultado.diagnosticos().isEmpty());
     }
+
+    @Test
+        void permitePrototipoYDefinicionCompatible() {
+
+        DeclaracionParametro parametro = new DeclaracionParametro(
+                INT, "a", false, 1, 12
+        );
+
+        DeclaracionFuncion prototipo = new DeclaracionFuncion(
+                INT, "sumar", List.of(parametro), null, 1, 5
+        );
+
+        DeclaracionFuncion definicion = crearFuncion(
+                "sumar",
+                List.of(parametro),
+                List.of()
+        );
+
+        ResultadoSemantico resultado = analizar(prototipo, definicion);
+
+        long funcionesSumar = resultado.tablaSimbolos()
+                .stream()
+                .filter(s -> s.nombre().equals("sumar"))
+                .count();
+
+        assertEquals(1, funcionesSumar);
+        assertTrue(resultado.diagnosticos().isEmpty());
+        }
+
+        @Test
+        void detectaDosDefinicionesDeLaMismaFuncion() {
+
+        DeclaracionFuncion primera = crearFuncion(
+                "calcular", List.of(), List.of()
+        );
+
+        DeclaracionFuncion segunda = new DeclaracionFuncion(
+                INT,
+                "calcular",
+                List.of(),
+                new SentenciaBloque(List.of(), 5, 1),
+                5,
+                5
+        );
+
+        ResultadoSemantico resultado = analizar(primera, segunda);
+
+        assertEquals(1, resultado.diagnosticos().size());
+        assertTrue(
+                resultado.diagnosticos().get(0)
+                        .mensaje().contains("Definicion duplicada")
+        );
+        }
+
+        @Test
+        void precargaFuncionesDeBibliotecaSegunCabecera() {
+
+        UnidadTraduccion programa = new UnidadTraduccion(
+                List.of(), 1, 1
+        );
+
+        ResultadoSemantico resultado = new AnalizadorSemantico()
+                .analizar(programa, Set.of("stdio.h"));
+
+        assertTrue(resultado.diagnosticos().isEmpty());
+
+        assertTrue(resultado.tablaSimbolos().stream()
+                .anyMatch(s -> s.nombre().equals("printf")));
+
+        assertTrue(resultado.tablaSimbolos().stream()
+                .anyMatch(s -> s.nombre().equals("scanf")));
+
+        long funciones = resultado.tablaSimbolos().stream()
+                .filter(s -> s.categoria() == CategoriaSimbolo.FUNCION)
+                .count();
+
+        assertEquals(5, funciones);
+        }
 }
