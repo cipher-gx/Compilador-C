@@ -253,14 +253,20 @@ public class AnalizadorSentencias {
             return null;
         }
         // Soporte para lista de inicialización de arreglos/structs: = {1, 2, 3}
+        Token inicioLista = flujo.verActual();
         if (flujo.coincide(TipoToken.LLAVE_IZQ)) {
+            List<NodoExpresion> elementos = new ArrayList<>();
             if (!flujo.esTipo(TipoToken.LLAVE_DER)) {
                 do {
-                    analizadorExpresiones.analizarExpresionAsignacion();
+                    elementos.add(analizadorExpresiones.analizarExpresionAsignacion());
                 } while (flujo.coincide(TipoToken.COMA) && !flujo.esTipo(TipoToken.LLAVE_DER));
             }
             flujo.esperar(TipoToken.LLAVE_DER, "Se esperaba '}' al cerrar la lista de inicialización");
-            return null;
+            return new ExpresionListaInicializacion(
+                    elementos,
+                    inicioLista.linea(),
+                    inicioLista.columna()
+            );
         }
         // Usa analizarExpresionAsignacion() para NO tragarse la coma de "int a = 1, b = 2;"
         return analizadorExpresiones.analizarExpresionAsignacion();
