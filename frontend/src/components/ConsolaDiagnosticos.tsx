@@ -59,7 +59,7 @@ export function ConsolaDiagnosticos({
           </div>
         ) : diagnosticos.length === 0 ? (
           <div className="alert alert-success mb-0 py-2 px-3 small fw-semibold">
-            ✓ Sin errores encontrados. El código superó el análisis correctamente.
+            Ok. Sin errores encontrados. El código pasó el análisis correctamente.
           </div>
         ) : filtrados.length === 0 ? (
           <div className="text-secondary small p-2">
@@ -80,7 +80,7 @@ export function ConsolaDiagnosticos({
                   title={`Resaltar línea ${d.linea} en el editor`}
                 >
                   <span className={esAdvertencia ? 'text-warning fw-bold' : 'text-danger fw-bold'}>
-                    {esAdvertencia ? '⚠' : '✕'}
+                    {esAdvertencia ? '!' : '✕'}
                   </span>
                   <span className="badge text-bg-light border text-dark font-monospace">
                     {d.fase}
