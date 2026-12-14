@@ -61,6 +61,16 @@ export default function App() {
     }
   };
 
+  // Limpia el editor y reinicia todos los paneles de análisis
+  const limpiar = () => {
+    setCodigo('');
+    setNombreArchivo(null);
+    setResultado(null);
+    setPestana('tokens');
+    setLineaActiva(null);
+    setErrorRed(null);
+  };
+
   // Conjunto con los números de línea que tienen al menos un ERROR (para pintarlos en rojo)
   const lineasConError = new Set(
     (resultado?.diagnosticos ?? [])
@@ -79,6 +89,7 @@ export default function App() {
           setNombreArchivo(nombre);
           setLineaActiva(null);
         }}
+        alLimpiar={limpiar}
         alAnalizar={analizar}
         alReverificar={revisarServidor}
       />

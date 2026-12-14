@@ -6,6 +6,7 @@ interface Props {
   analizando: boolean;
   nombreArchivo: string | null;
   alCargarArchivo: (contenido: string, nombre: string) => void;
+  alLimpiar: () => void;
   alAnalizar: () => void;
   alReverificar: () => void;
 }
@@ -15,6 +16,7 @@ export function BarraSuperior({
   analizando,
   nombreArchivo,
   alCargarArchivo,
+  alLimpiar,
   alAnalizar,
   alReverificar,
 }: Props) {
@@ -30,12 +32,18 @@ export function BarraSuperior({
     e.target.value = '';
   };
 
+  const manejarLimpiar = () => {
+    if (inputRef.current) {
+      inputRef.current.value = '';
+    }
+    alLimpiar();
+  };
+
   return (
     <nav className="navbar bg-white border rounded-3 px-3 py-2 shadow-sm">
       <div className="container-fluid px-0 gap-2">
         {/* Logo y título */}
         <div className="d-flex align-items-center gap-2">
-          
           <div>
             <h1 className="h5 mb-0 fw-bold">Analizador de Código C</h1>
             <small className="text-secondary">
@@ -54,6 +62,16 @@ export function BarraSuperior({
             onClick={alReverificar}
           >
             ● {servidorActivo ? 'Servidor Activo' : 'Servidor Apagado'}
+          </button>
+
+          <button
+            type="button"
+            className="btn btn-sm btn-outline-secondary"
+            onClick={manejarLimpiar}
+            disabled={analizando}
+            title="Vaciar el editor y reiniciar los resultados"
+          >
+            Limpiar
           </button>
 
           <input
