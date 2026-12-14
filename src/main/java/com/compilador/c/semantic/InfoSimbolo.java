@@ -8,12 +8,8 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Representa un simbolo durante el analisis semantico.
- *
- * <p>Se mantiene independiente del paquete model porque, en la copia del
- * repositorio recibida, todavia no existe CategoriaSimbolo/EntradaSimbolo.
- * Cuando el contrato compartido este disponible, categoria se convierte con
- * CategoriaSimbolo.valueOf(categoria).</p>
+ * Representa un simbolo durante el analisis semantico
+ * y permite convertirlo al modelo compartido de salida.
  */
 public record InfoSimbolo(
         String nombre,

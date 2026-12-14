@@ -147,4 +147,44 @@ class AnalizadorSentenciasTest {
         DeclaracionFuncion mainFn = assertInstanceOf(DeclaracionFuncion.class, res.raizAst().declaraciones().getFirst());
         assertEquals(3, mainFn.cuerpo().sentencias().size());
     }
+
+    @Test
+    void conservaElementosDeListaDeInicializacionEnAst() {
+        String codigo = """
+                int main(void) {
+                    int numeros[3] = {1, 2, 3};
+                    return 0;
+                }
+                """;
+
+        ResultadoSintactico resultado = parsear(codigo);
+
+        assertTrue(
+                resultado.diagnosticos().isEmpty(),
+                "No debería haber errores: " + resultado.diagnosticos()
+        );
+
+        DeclaracionFuncion funcion = assertInstanceOf(
+                DeclaracionFuncion.class,
+                resultado.raizAst().declaraciones().getFirst()
+        );
+        DeclaracionVariable arreglo = assertInstanceOf(
+                DeclaracionVariable.class,
+                funcion.cuerpo().sentencias().getFirst()
+        );
+        ExpresionListaInicializacion lista = assertInstanceOf(
+                ExpresionListaInicializacion.class,
+                arreglo.inicializador()
+        );
+
+        assertEquals(3, lista.elementos().size());
+        assertEquals("1", assertInstanceOf(ExpresionLiteral.class, lista.elementos().get(0)).valor());
+        assertEquals("2", assertInstanceOf(ExpresionLiteral.class, lista.elementos().get(1)).valor());
+        assertEquals("3", assertInstanceOf(ExpresionLiteral.class, lista.elementos().get(2)).valor());
+
+        NodoAstJson json = lista.aNodoJson();
+        assertEquals("ExpresionListaInicializacion", json.tipoNodo());
+        assertEquals(3, json.hijos().size());
+        assertEquals(3, json.atributos().get("cantidadElementos"));
+    }
 }
