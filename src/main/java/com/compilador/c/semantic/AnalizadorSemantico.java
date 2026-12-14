@@ -260,10 +260,6 @@ public final class AnalizadorSemantico {
     }
 
     // ---------------------------------------------------------
-    // RECORRIDO DE SENTENCIAS
-    // ---------------------------------------------------------
-
-    // ---------------------------------------------------------
     // RECORRIDO DE EXPRESIONES
     // ---------------------------------------------------------
 
@@ -297,7 +293,7 @@ public final class AnalizadorSemantico {
             return;
         }
 
-        // Listas de inicialización de arreglos y estructuras.
+        // Listas de inicializacion de arreglos y estructuras.
         if (expresion instanceof ExpresionListaInicializacion lista) {
 
             for (NodoExpresion elemento : lista.elementos()) {
@@ -443,6 +439,10 @@ public final class AnalizadorSemantico {
         }
     }
 
+    // ---------------------------------------------------------
+    // RECORRIDO DE SENTENCIAS
+    // ---------------------------------------------------------
+
     private void analizarSentencias(List<NodoSentencia> sentencias) {
 
         for (NodoSentencia sentencia : sentencias) {
@@ -553,10 +553,10 @@ public final class AnalizadorSemantico {
                         analizarExpresion(sentenciaFor.actualizacion());
 
                         validarCondicion(
-                            sentenciaFor.condicion(),
-                            "for",
-                            sentenciaFor.linea(),
-                            sentenciaFor.columna()
+                                sentenciaFor.condicion(),
+                                "for",
+                                sentenciaFor.linea(),
+                                sentenciaFor.columna()
                         );
 
                         analizarCuerpoConAmbito(
@@ -631,11 +631,6 @@ public final class AnalizadorSemantico {
         if (sentencia instanceof SentenciaReturn sentenciaReturn) {
             analizarReturn(sentenciaReturn);
         }
-
-        /*
-         * Las expresiones se analizaran cuando el integrante 3
-         * incorpore sus nodos concretos al AST.
-         */
     }
 
     // ---------------------------------------------------------
@@ -1401,6 +1396,16 @@ public final class AnalizadorSemantico {
 
         if (esperado.equals(recibido)) {
             return true;
+        }
+
+        // Permitir decaimiento de arreglo 1D a puntero (ej. char[] -> char* o void*).
+        if (esperado.endsWith("*") && recibido.endsWith("[]")) {
+            String baseEsperado = esperado.substring(0, esperado.length() - 1).trim();
+            String baseRecibido = recibido.substring(0, recibido.length() - 2).trim();
+            if (!baseRecibido.endsWith("[]")
+                    && (baseEsperado.equals(baseRecibido) || "void".equals(baseEsperado))) {
+                return true;
+            }
         }
 
         // Se permiten conversiones entre tipos numericos basicos.
